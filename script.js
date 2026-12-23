@@ -143,6 +143,7 @@
     var g = w.gsap;
     if (!g || reduce) { stage.classList.add('is-static'); st.load = 1; drawScene(); }
     else {
+      g.ticker.lagSmoothing(0);
       var tl = g.timeline({ delay: 0.35, onUpdate: drawScene });
       tl.to(st, { load: 0.3, duration: 0.6, ease: 'power1.out' }, 0);
       cargos.forEach(function (c, i) {
@@ -162,6 +163,7 @@
       });
       tl.to(hoist, { '--hx': 1120, duration: 0.6, ease: 'power2.inOut' });
       tl.to(tags[5], { opacity: 1, duration: 0.3 }, '<');
+      tl.timeScale(1.9);
       st._tl = tl;
     }
     drawScene();
