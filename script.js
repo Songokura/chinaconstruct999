@@ -113,6 +113,10 @@
     });
   }
 
+  /* ---------- images below the first screen: fetch right after load, so menu jumps never land on empty frames ---------- */
+  function warmImages() { setTimeout(function () { $$('img[loading="lazy"]').forEach(function (i) { i.loading = 'eager'; }); }, 600); }
+  if (d.readyState === 'complete') warmImages(); else w.addEventListener('load', warmImages);
+
   /* ---------- hero scene ---------- */
   var stage = $('#stage'), scene = $('#scene'), truck = $('#truck'), hero = $('#top');
   var steps = $$('.route__steps li'), routeEl = $('#route'), playBtn = $('#playRoute');
