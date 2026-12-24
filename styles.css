@@ -437,10 +437,48 @@ a.cinfo__row b{transition:color var(--t1) var(--ease)}
 .vmodal__x span::before,.vmodal__x span::after{content:"";position:absolute;left:14px;right:14px;top:50%;height:2px;background:#fff;transform:rotate(45deg)}
 .vmodal__x span::after{transform:rotate(-45deg)}
 
+/* ============ MOTION BELOW THE FIRST SCREEN ============ */
+/* product media slides in from its own side, like cargo onto the platform */
+html.js .load{--from:-38%;opacity:0;transition:opacity .5s var(--ease)}
+html.js .load .draw{transform:translate3d(0,0,0);transition:transform 1.5s var(--ease)}
+html.js .load:not(.in) .draw{transform:translate3d(var(--from),0,0)}
+html.js .dir--mr .load{--from:24%}
+html.js .load.in{opacity:1}
+.shots,.tiles,.duo{overflow:hidden}
+html.js .load img{clip-path:inset(0);transition:clip-path 1s var(--ease),transform 1.5s var(--ease)}
+html.js .load:not(.in) img{clip-path:inset(100% 0 0 0);transform:scale(1.18)}
+html.js .load img:nth-child(2){transition-delay:.13s}
+html.js .load img:nth-child(3){transition-delay:.26s}
+html.js .gift{transition:transform .6s var(--ease) .75s,opacity .4s .75s}
+html.js .load:not(.in) .gift{opacity:0;transform:translateY(24px) scale(.9)}
+/* the cargo line keeps going through the terms and the steps */
+.why__list{position:relative}
+.why__list::before,.why__list::after{content:"";position:absolute;left:26px;top:50px;bottom:50px;width:2px;background:rgba(91,111,163,.4)}
+.why__list::after{background:linear-gradient(180deg,#b8913a,var(--gold-hi));transform-origin:50% 0;transform:scaleY(var(--wp,0))}
+.why__list .gl{position:relative;z-index:1;background-color:var(--base);transition:box-shadow var(--t2) var(--ease),border-color var(--t2) var(--ease),background-color var(--t2) var(--ease)}
+.why__list li.is-on .gl{border-color:var(--gold-hi);background-color:#1c3a80;box-shadow:0 0 0 6px rgba(212,175,90,.18)}
+.why__list li p{transition:color var(--t2) var(--ease)}
+html.js .why__list li:not(.is-on) p{color:#aab6d6}
+.why__grid{align-items:stretch}
+.why__photo{overflow:hidden;border-radius:10px;aspect-ratio:auto;min-height:480px}
+.why__photo img{position:absolute;left:0;top:-7%;height:114%;transform:translate3d(0,calc(var(--wy,0) * 6%),0)}
+.steps__n{transition:color var(--t2) var(--ease)}
+.steps__list li.is-on .steps__n{color:var(--gold)}
+.steps__list li::before{transition:background-color var(--t2) var(--ease),box-shadow var(--t2) var(--ease)}
+.steps__list li.is-on::before{background:var(--gold-hi);box-shadow:0 0 0 5px rgba(212,175,90,.2)}
+/* light block between the dark ones */
+.faq{background:var(--paper);color:var(--base)}
+.faq .kicker{color:#7a5e1c}.faq .kicker::before{background:#7a5e1c}
+.faq details,.faq details:last-child{border-color:rgba(10,24,56,.18)}
+.faq summary i{border-color:#8a6d25}
+.faq summary i::before,.faq summary i::after{background:#7a5e1c}
+.faq details p{color:#3d4865}
+@media (hover:hover){html.js .dir:hover .load.in img{transform:scale(1.045);transition-duration:.7s;transition-delay:0s}}
+
 @media (max-width:980px){
   .ship__grid,.custom__grid,.paper__grid,.exp__grid,.contacts__grid,.why__grid{grid-template-columns:minmax(0,1fr)}
   .ship__media{order:-1;justify-self:center}
-  .why__photo{order:-1;aspect-ratio:4/3!important}
+  .why__photo{order:-1;aspect-ratio:4/3;min-height:0}
   .why__photo img{object-position:50% 72%}
   .faq .wrap{display:block}
   .faq__list{margin-top:26px}
@@ -476,6 +514,11 @@ a.cinfo__row b{transition:color var(--t1) var(--ease)}
   .faq details p{padding-right:0}
   .who li{padding:13px 18px}
   .why__list li{grid-template-columns:44px minmax(0,1fr);gap:14px;padding:18px 0}
+  .why__list .gl{width:44px;height:44px}
+  .why__list::before,.why__list::after{left:21px}
+  .steps__list{position:relative;padding-left:22px}
+  .steps__list::before,.steps__list::after{content:"";position:absolute;left:0;top:8px;bottom:8px;width:2px;background:rgba(91,111,163,.4)}
+  .steps__list::after{background:linear-gradient(180deg,#b8913a,var(--gold-hi));transform-origin:50% 0;transform:scaleY(var(--mp,0))}
   .gl{width:44px;height:44px;background-size:22px}
   .ftr{padding-bottom:96px}
   .ftr__links{margin-left:0}
@@ -492,7 +535,8 @@ a.cinfo__row b{transition:color var(--t1) var(--ease)}
 }
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition-duration:.01ms!important}
-  html.js .rv{opacity:1;transform:none}
+  html.js .rv,html.js .load,html.js .load .draw,html.js .load .gift{opacity:1!important;transform:none!important}
+  html.js .load img{clip-path:none!important;transform:none!important}
   html.js .cargo,html.js .tag{opacity:1}
 }
 

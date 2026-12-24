@@ -97,7 +97,7 @@
   d.addEventListener('keydown', function (e) { if (e.key === 'Escape') { closeMenu(); closeVideo(); } });
 
   /* ---------- reveal (own visibility check, no dependency on scroll library) ---------- */
-  var pending = $$('.rv');
+  var pending = $$('.rv, .load');
   pending.forEach(function (el) {
     var sibs = el.parentNode ? $$(':scope > .rv', el.parentNode) : [el];
     var i = sibs.indexOf(el);
@@ -108,7 +108,7 @@
     var vh = w.innerHeight;
     pending = pending.filter(function (el) {
       var r = el.getBoundingClientRect();
-      if (r.top < vh * 0.92 && r.bottom > -40 || r.bottom < 0) { el.classList.add('in'); return false; }
+      if (r.top < vh * (el.classList.contains('load') ? 0.8 : 0.92) && r.bottom > -40 || r.bottom < 0) { el.classList.add('in'); return false; }
       return true;
     });
   }
@@ -172,8 +172,9 @@
     }
     drawScene();
     var playing = false;
-    if (playBtn) playBtn.addEventListener('click', function () {
+    function playRoute(auto) {
       if (playing) return;
+      if (st._auto) { st._auto.kill(); st._auto = null; }
       if (st._tl) st._tl.progress(1);
       st.load = 1;
       if (!g || reduce) { st.route = st.route >= 1 ? 0 : 1; drawScene(); return; }
@@ -182,7 +183,15 @@
         route: 1, duration: 10, ease: 'power1.inOut', onUpdate: drawScene,
         onComplete: function () { playing = false; playBtn.classList.remove('is-playing'); }
       });
-      if (w.innerWidth <= 860) goTo(hero);
+      if (!auto && w.innerWidth <= 860) goTo(hero);
+    }
+    if (playBtn) playBtn.addEventListener('click', function () { playRoute(false); });
+    /* the loaded truck sets off by itself once, if the visitor is still on the first screen */
+    if (st._tl) st._tl.eventCallback('onComplete', function () {
+      st._auto = g.delayedCall(0.9, function () {
+        st._auto = null;
+        if (w.pageYOffset < 60 && !d.hidden && !d.body.classList.contains('menu-open')) playRoute(true);
+      });
     });
     if ('IntersectionObserver' in w) {
       new IntersectionObserver(function (en) { scene.classList.toggle('is-off', !en[0].isIntersecting); }).observe(scene);
@@ -191,6 +200,8 @@
 
   /* ---------- scroll-driven parts ---------- */
   var dirsList = $('#dirsList'), dirEls = $$('.dir'), stepsTrack = $('#stepsTrack'), mbar = $('#mbar'), heroBtns = $('.hero__btns');
+  var whyList = $('#whyList'), whyLis = $$('#whyList li'), whyPhoto = $('.why__photo');
+  var stepsList = $('.steps__list'), stepLis = $$('.steps__list li');
   var deals = $('#deals');
   if (deals) { var h = ''; for (var i = 0; i < 100; i++) h += '<i style="--i:' + i + '"></i>'; deals.innerHTML = h; }
   function onScroll() {
@@ -211,6 +222,16 @@
       var sp = Math.min(1, Math.max(0, (vh * 0.85 - q.top) / (vh * 0.5)));
       stepsTrack.style.setProperty('--sp', sp.toFixed(3));
       stepsTrack.style.setProperty('--sx', (sp * q.width).toFixed(1));
+      var narrow = !q.width, lb = stepsList.getBoundingClientRect();
+      if (narrow) stepsList.style.setProperty('--mp', Math.min(1, Math.max(0, (vh * 0.7 - lb.top) / lb.height)).toFixed(3));
+      stepLis.forEach(function (li, i) { li.classList.toggle('is-on', narrow ? li.getBoundingClientRect().top < vh * 0.66 : sp > i * 0.255 + 0.02); });
+    }
+    if (whyList) {
+      var wb = whyList.getBoundingClientRect();
+      var wp = Math.min(1, Math.max(0, (vh * 0.68 - wb.top - 50) / (wb.height - 100)));
+      whyList.style.setProperty('--wp', wp.toFixed(3));
+      whyPhoto.style.setProperty('--wy', Math.max(-1, Math.min(1, 0.5 - (wb.top + wb.height / 2) / vh)).toFixed(3));
+      whyLis.forEach(function (li, i) { li.classList.toggle('is-on', wp > 0 && wp >= i / (whyLis.length - 1) - 0.03); });
     }
     if (mbar && heroBtns) mbar.classList.toggle('show', heroBtns.getBoundingClientRect().bottom < 0);
     revealCheck();
