@@ -62,7 +62,7 @@ html.js .rv.in{opacity:1;transform:none}
 @media (hover:hover){.nav a:hover{color:#fff}.nav a:hover::after{transform:scaleX(1)}}
 .hdr__right{display:flex;align-items:center;gap:14px;flex:none;position:relative;z-index:2}
 .lang{display:flex;padding:3px;border-radius:10px;background:rgba(244,241,232,.1);border:1px solid rgba(244,241,232,.14);flex:none}
-.lang button{min-width:38px;height:30px;border-radius:7px;font:600 12.5px/1 var(--body);letter-spacing:.06em;color:#cfd6ea;transition:background-color var(--t1) var(--ease),color var(--t1) var(--ease)}
+.lang button{min-width:42px;height:36px;border-radius:7px;font:600 12.5px/1 var(--body);letter-spacing:.06em;color:#cfd6ea;transition:background-color var(--t1) var(--ease),color var(--t1) var(--ease)}
 .lang button[aria-pressed="true"]{background:#fff;color:#071028}
 .hdr__ig{width:40px;height:40px;display:grid;place-items:center;border-radius:50%;border:1px solid rgba(244,241,232,.2);flex:none}
 .hdr__ig svg{width:22px;height:22px}
@@ -398,7 +398,7 @@ html.js .paper__media.in .dsig{stroke-dashoffset:0}
 .faq details[open] summary i::after{transform:rotate(0)}
 .faq details p{padding:0 60px 24px 0;color:var(--mut);max-width:760px}
 
-.contacts{background:linear-gradient(180deg,var(--base),#12296a 70%,#1b3a7f);overflow:hidden;padding-bottom:clamp(90px,12vw,180px)}
+.contacts{background:linear-gradient(180deg,var(--base),#12296a 70%,#1b3a7f);overflow:hidden;padding-bottom:clamp(84px,8vw,124px)}
 .contacts__bg{position:absolute;left:0;right:0;bottom:0;height:min(38%,320px);pointer-events:none;
   background:linear-gradient(180deg,#0e2150,#071028);
   clip-path:polygon(0 78%,6% 62%,11% 70%,18% 44%,23% 58%,30% 28%,35% 46%,41% 16%,47% 44%,53% 24%,59% 50%,66% 12%,72% 46%,78% 30%,84% 56%,90% 38%,95% 60%,100% 46%,100% 100%,0 100%)}
@@ -425,8 +425,9 @@ a.cinfo__row b{transition:color var(--t1) var(--ease)}
 .ftr__in{display:flex;align-items:center;gap:28px;flex-wrap:wrap}
 .ftr__logo img{width:84px;height:84px;border-radius:50%}
 .ftr__txt{flex:1 1 320px;color:var(--mut);max-width:520px;font-size:15.5px}
-.ftr__links{display:grid;gap:8px;font:600 15px/1.2 var(--body);margin-left:auto}
-.ftr__ig{display:flex;align-items:center;gap:8px}
+.ftr__links{display:grid;gap:0;font:600 15px/1.2 var(--body);margin-left:auto}
+.ftr__links a{min-height:40px;display:flex;align-items:center}
+.ftr__ig{align-items:center;gap:8px}
 .ftr__ig svg{width:20px;height:20px}
 
 .mbar{display:none}
@@ -474,6 +475,30 @@ html.js .why__list li:not(.is-on) p{color:#aab6d6}
 .faq summary i::before,.faq summary i::after{background:#7a5e1c}
 .faq details p{color:#3d4865}
 @media (hover:hover){html.js .dir:hover .load.in img{transform:scale(1.045);transition-duration:.7s;transition-delay:0s}}
+
+.hdr__tel{min-height:40px}
+.gl--done{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23F1D68C' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l7 3v5c0 4.6-3 8-7 10-4-2-7-5.400-7-10V6zM8.500 12l2.500 2.500 4.500-5'/%3E%3C/svg%3E")}
+.faq__cta{grid-column:1;justify-self:start;align-self:start;margin-top:28px}
+.faq .wrap{grid-template-rows:auto auto 1fr}
+.faq__list{grid-row:1/4}
+.fld.is-bad input{border-color:#ff9a8c}
+.fld input:focus-visible,.fld textarea:focus-visible{box-shadow:0 0 0 3px rgba(212,175,90,.28)}
+@media (min-width:981px){
+  .exp__grid{grid-template-columns:minmax(0,1fr) minmax(0,520px);align-items:stretch}
+  .person{grid-template-columns:minmax(0,.9fr) minmax(0,1fr);gap:28px;padding:20px}
+  .person img{height:100%;min-height:330px;aspect-ratio:auto}
+  .person__txt p{font-size:17.5px;line-height:1.5}
+}
+@media (min-width:1200px){.who{gap:10px}.who li{font-size:17px;padding:16px 20px}}
+@media (max-width:600px){
+  .dir__txt .btn{padding:0 12px;font-size:15px;gap:8px}
+  .who li{font-size:16px;padding:13px 16px;line-height:1.2}
+  .person{align-items:stretch;grid-template-columns:104px minmax(0,1fr);gap:14px;padding:12px}
+  .person img{height:100%;aspect-ratio:auto}
+  .person__txt p{font-size:15.5px}
+  .exp .person__txt .btn{font-size:13.5px;padding:0 4px;gap:6px;white-space:nowrap}
+  .faq__cta{display:none}
+}
 
 @media (max-width:980px){
   .ship__grid,.custom__grid,.paper__grid,.exp__grid,.contacts__grid,.why__grid{grid-template-columns:minmax(0,1fr)}

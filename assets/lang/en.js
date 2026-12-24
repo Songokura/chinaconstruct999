@@ -83,6 +83,7 @@ window.SITE_EN = {
   "why.3": "Full transaction support: negotiations, contract, currency settlements, customs clearance and logistics.",
   "why.4": "Reliable, proven delivery channels and extensive foreign trade experience.",
   "why.5": "Prompt resolution of any issues at every stage of the supply.",
+  "why.6": "Import and export. We see every order through to completion, despite force majeure.",
   "doc.kicker": "CONTRACT AND DOCUMENTS",
   "doc.h2": "Official contract and a full set of export documents",
   "doc.1": "We sign official contracts.",

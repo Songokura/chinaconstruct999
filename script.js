@@ -108,7 +108,7 @@
     var vh = w.innerHeight;
     pending = pending.filter(function (el) {
       var r = el.getBoundingClientRect();
-      if (r.top < vh * (el.classList.contains('load') ? 0.8 : 0.92) && r.bottom > -40 || r.bottom < 0) { el.classList.add('in'); return false; }
+      if (r.top < vh * (el.classList.contains('load') ? 0.94 : 0.92) && r.bottom > -40 || r.bottom < 0) { el.classList.add('in'); return false; }
       return true;
     });
   }
@@ -276,7 +276,11 @@
     e.preventDefault();
     var name = form.elements.name.value.trim(), phone = form.elements.phone.value.trim(), msg = form.elements.message.value.trim();
     var err = $('#formErr'), ok = $('#formOk');
-    if (!name || phone.replace(/\D/g, '').length < 6) { err.hidden = false; ok.hidden = true; return; }
+    var badN = !name, badP = phone.replace(/\D/g, '').length < 6;
+    [[form.elements.name, badN], [form.elements.phone, badP]].forEach(function (p) {
+      p[0].setAttribute('aria-invalid', String(p[1])); p[0].parentNode.classList.toggle('is-bad', p[1]);
+    });
+    if (badN || badP) { err.hidden = false; ok.hidden = true; (badN ? form.elements.name : form.elements.phone).focus(); return; }
     err.hidden = true; ok.hidden = false;
     var text = t('f.wa').replace('{name}', name).replace('{phone}', phone).replace('{message}', msg || '-');
     w.open(WA + encodeURIComponent(text), '_blank', 'noopener');
