@@ -42,7 +42,7 @@ window.SITE_EN = {
   "alt.ceh": "Stacks of sandwich panels in the workshop",
   "alt.cut": "Cross-section of a sandwich panel with mineral wool",
   "alt.lights": "Car headlights",
-  "alt.units": "Automotive electronic units",
+  "alt.units": "Car bumpers",
   "alt.mats": "Car mats at the production site",
   "alt.covers": "Car interior with seat covers",
   "alt.byd": "BYD wall-mounted charging station with cable",
