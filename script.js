@@ -120,11 +120,11 @@
   /* ---------- hero scene ---------- */
   var stage = $('#stage'), scene = $('#scene'), truck = $('#truck'), hero = $('#top');
   var steps = $$('.route__steps li'), routeEl = $('#route'), playBtn = $('#playRoute');
-  var st = { load: 0, route: 0, scroll: 0 }, lastCam = -1, moveT = 0;
+  var st = { load: 0, route: 0 }, lastCam = -1, moveT = 0;
   var JOURNEY = 2600;
   function drawScene() {
     if (!stage) return;
-    var p = st.route + (1 - st.route) * st.scroll * 0.3;
+    var p = st.route;
     var cam = p * JOURNEY;
     if (Math.abs(cam - lastCam) > 0.05) {
       stage.style.setProperty('--cam', cam.toFixed(1));
@@ -186,11 +186,11 @@
       if (!auto && w.innerWidth <= 860) goTo(hero);
     }
     if (playBtn) playBtn.addEventListener('click', function () { playRoute(false); });
-    /* the loaded truck sets off by itself once, if the visitor is still on the first screen */
+    /* the loaded truck sets off by itself once, if the scene is still in view */
     if (st._tl) st._tl.eventCallback('onComplete', function () {
       st._auto = g.delayedCall(0.9, function () {
         st._auto = null;
-        if (w.pageYOffset < 60 && !d.hidden && !d.body.classList.contains('menu-open')) playRoute(true);
+        if (!scene.classList.contains('is-off') && !d.hidden && !d.body.classList.contains('menu-open')) playRoute(true);
       });
     });
     if ('IntersectionObserver' in w) {
@@ -207,10 +207,6 @@
   function onScroll() {
     var y = w.pageYOffset, vh = w.innerHeight;
     hdr.classList.toggle('is-solid', y > 24);
-    if (hero) {
-      var s = Math.min(1, Math.max(0, y / Math.max(1, hero.offsetHeight)));
-      if (s !== st.scroll && w.innerWidth > 860) { st.scroll = s; drawScene(); }
-    }
     if (dirsList) {
       var r = dirsList.getBoundingClientRect();
       var dp = Math.min(1, Math.max(0, (vh * 0.6 - r.top) / r.height));
