@@ -114,7 +114,7 @@
   }
 
   /* ---------- images below the first screen: fetch right after load, so menu jumps never land on empty frames ---------- */
-  function warmImages() { setTimeout(function () { $$('img[loading="lazy"]').forEach(function (i) { i.loading = 'eager'; }); }, 600); }
+  function warmImages() { setTimeout(function () { $$('img[loading="lazy"]').forEach(function (i) { if (!i.closest('.strip')) i.loading = 'eager'; }); }, 600); }
   if (d.readyState === 'complete') warmImages(); else w.addEventListener('load', warmImages);
 
   /* ---------- hero scene ---------- */
@@ -269,6 +269,29 @@
       }
     });
   }
+
+  /* ---------- parts strip ---------- */
+  $$('[data-strip]').forEach(function (box) {
+    var row = box.querySelector('.strip__row'), btns = box.querySelectorAll('.strip__btn'), items = row.children;
+    function pos(i) { return items[i].offsetLeft - items[0].offsetLeft; }
+    function max() { return row.scrollWidth - row.clientWidth; }
+    function sync() {
+      btns[0].disabled = row.scrollLeft < 4;
+      btns[1].disabled = row.scrollLeft > max() - 4;
+      box.querySelector('.strip__nav').hidden = max() < 4;
+    }
+    function step(dir) {
+      var x = row.scrollLeft, i, to = dir > 0 ? max() : 0;
+      if (dir > 0) { for (i = 0; i < items.length; i++) if (pos(i) > x + 8) { to = pos(i); break; } }
+      else { for (i = items.length - 1; i >= 0; i--) if (pos(i) < x - 8) { to = pos(i); break; } }
+      row.scrollTo({ left: Math.min(to, max()), behavior: reduce ? 'auto' : 'smooth' });
+    }
+    btns[0].addEventListener('click', function () { step(-1); });
+    btns[1].addEventListener('click', function () { step(1); });
+    row.addEventListener('scroll', sync, { passive: true });
+    w.addEventListener('resize', sync);
+    sync();
+  });
 
   /* ---------- form ---------- */
   var form = $('#form');
