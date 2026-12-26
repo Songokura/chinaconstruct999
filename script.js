@@ -120,94 +120,11 @@
   function warmImages() { setTimeout(function () { $$('img[loading="lazy"]').forEach(function (i) { if (!i.closest('.strip')) i.loading = 'eager'; }); }, 600); }
   if (d.readyState === 'complete') warmImages(); else w.addEventListener('load', warmImages);
 
-  /* ---------- hero scene ---------- */
-  var stage = $('#stage'), scene = $('#scene'), truck = $('#truck'), hero = $('#top');
-  var steps = $$('.route__steps li'), playBtn = $('#playRoute');
-  var st = { load: 0, route: 0 }, lastCam = -1, moveT = 0;
-  var JOURNEY = 2600;
-  /* transforms go straight to the moving layers: a variable on the whole stage would restyle thousands of SVG nodes per frame */
-  var lays = stage ? $$('.lay', stage).map(function (el) { return { el: el, f: parseFloat(getComputedStyle(el).getPropertyValue('--f')) || 0 }; }) : [];
-  var wheels = stage ? $$('.wh', stage) : [], dash = $('#dash'), routeFill = $('#routeFill');
-  var dawn = $('.sky__dawn'), glow = $('.sky__glow'), stars = $('.sky__stars');
-  function drawScene() {
-    if (!stage) return;
-    var p = st.route;
-    var cam = p * JOURNEY;
-    if (Math.abs(cam - lastCam) > 0.05) {
-      lays.forEach(function (l) { l.el.style.transform = 'translate3d(' + (-cam * l.f).toFixed(2) + 'em,0,0)'; });
-      var turn = 'rotate(' + (cam * 3.183).toFixed(1) + 'deg)';
-      wheels.forEach(function (el) { el.style.transform = turn; });
-      dash.style.transform = 'translate3d(' + (-(cam % 160)).toFixed(2) + 'em,0,0)';
-      dawn.style.opacity = (0.3 + p * 0.7).toFixed(3);
-      glow.style.opacity = (0.35 + p * 0.65).toFixed(3);
-      glow.style.transform = 'scale(' + (0.8 + p * 0.5).toFixed(3) + ')';
-      stars.style.opacity = (0.9 - p * 0.8).toFixed(3);
-      if (lastCam >= 0) {
-        truck.classList.add('is-moving');
-        clearTimeout(moveT); moveT = setTimeout(function () { truck.classList.remove('is-moving'); }, 220);
-      }
-      lastCam = cam;
-    }
-    var rp = st.load * 0.5 + st.route * 0.5;
-    routeFill.style.transform = 'scaleX(' + rp.toFixed(3) + ')';
-    steps.forEach(function (li, i) { li.classList.toggle('is-on', rp >= i * 0.25 - 0.004); });
-  }
-  function initScene() {
-    if (!stage) return;
-    var cargos = $$('.cargo', stage), tags = $$('.tag', stage), hoist = $('#hoist'), rope = $('#rope');
-    var tops = [61, 95, 74.3, 83, 93], cx = [93, 191, 316, 418, 455];
-    var g = w.gsap;
-    if (!g || reduce) { stage.classList.add('is-static'); st.load = 1; drawScene(); }
-    else {
-      g.ticker.lagSmoothing(0);
-      var tl = g.timeline({ delay: 0.35, onUpdate: drawScene });
-      tl.to(st, { load: 0.3, duration: 0.6, ease: 'power1.out' }, 0);
-      cargos.forEach(function (c, i) {
-        var from = -(tops[i] + 40);
-        tl.to(hoist, { '--hx': 1100 + cx[i] - 13, duration: 0.34, ease: 'power2.inOut' });
-        tl.set(c, { opacity: 1, '--dy': from });
-        tl.to(c, {
-          '--dy': 0, duration: 0.58, ease: 'power2.inOut',
-          onUpdate: function () {
-            var dy = parseFloat(c.style.getPropertyValue('--dy')) || 0;
-            rope.style.setProperty('--rl', Math.max(0, 264 + tops[i] + dy - 221).toFixed(1));
-          }
-        });
-        tl.to(tags[i], { opacity: 1, duration: 0.3, ease: 'power1.out' }, '-=0.2');
-        tl.to(st, { load: 0.5 + (i + 1) * 0.1, duration: 0.3 }, '<');
-        tl.to(rope, { '--rl': 0, duration: 0.22, ease: 'power2.in' });
-      });
-      tl.to(hoist, { '--hx': 1120, duration: 0.6, ease: 'power2.inOut' });
-      tl.to(tags[5], { opacity: 1, duration: 0.3 }, '<');
-      tl.timeScale(1.9);
-      st._tl = tl;
-    }
-    drawScene();
-    var playing = false;
-    function playRoute(auto) {
-      if (playing) return;
-      if (st._auto) { st._auto.kill(); st._auto = null; }
-      if (st._tl) st._tl.progress(1);
-      st.load = 1;
-      if (!g || reduce) { st.route = st.route >= 1 ? 0 : 1; drawScene(); return; }
-      playing = true; playBtn.classList.add('is-playing');
-      g.fromTo(st, { route: 0 }, {
-        route: 1, duration: 10, ease: 'power1.inOut', onUpdate: drawScene,
-        onComplete: function () { playing = false; playBtn.classList.remove('is-playing'); }
-      });
-      if (!auto && w.innerWidth <= 860) goTo(hero);
-    }
-    if (playBtn) playBtn.addEventListener('click', function () { playRoute(false); });
-    /* the loaded truck sets off by itself once, if the scene is still in view */
-    if (st._tl) st._tl.eventCallback('onComplete', function () {
-      st._auto = g.delayedCall(0.9, function () {
-        st._auto = null;
-        if (!scene.classList.contains('is-off') && !d.hidden && !d.body.classList.contains('menu-open')) playRoute(true);
-      });
-    });
-    if ('IntersectionObserver' in w) {
-      new IntersectionObserver(function (en) { scene.classList.toggle('is-off', !en[0].isIntersecting); }).observe(scene);
-    }
+  /* ---------- cargo route under the first screen: runs once ---------- */
+  var route = $('#route');
+  if (route) {
+    if (reduce) route.classList.add('is-run', 'is-static');
+    else setTimeout(function () { route.classList.add('is-run'); }, 500);
   }
 
   /* looping drawings rest while they are off screen */
@@ -215,7 +132,7 @@
     var idle = new IntersectionObserver(function (en) {
       en.forEach(function (x) { x.target.classList.toggle('is-off', !x.isIntersecting); });
     }, { rootMargin: '80px 0px' });
-    $$('.draw, .station, .paper__media, .vid, .playroute').forEach(function (el) { idle.observe(el); });
+    $$('.station, .paper__media, .vid').forEach(function (el) { idle.observe(el); });
   }
 
   /* ---------- scroll-driven parts ---------- */
@@ -282,12 +199,14 @@
         var pr = vplayer.play(); if (pr && pr.catch) pr.catch(function () {});
       });
       if ('IntersectionObserver' in w && !reduce) {
-        new IntersectionObserver(function (en) {
+        var io = new IntersectionObserver(function (en) {
           if (en[0].isIntersecting) {
             if (!v.getAttribute('src')) v.src = fig.getAttribute('data-loop');
             var pr = v.play(); if (pr && pr.catch) pr.catch(function () {});
           } else if (v.getAttribute('src')) { v.pause(); }
-        }, { threshold: 0.45 }).observe(fig);
+        }, { threshold: 0.3 });
+        /* posters and text first, video after the page has loaded */
+        if (d.readyState === 'complete') io.observe(fig); else w.addEventListener('load', function () { io.observe(fig); });
       }
     });
   }
@@ -332,7 +251,6 @@
   });
 
   /* ---------- start ---------- */
-  initScene();
   onScroll();
   w.addEventListener('load', function () { onScroll(); if (location.hash) { var el = d.getElementById(location.hash.slice(1)); if (el) setTimeout(function () { goTo(el); }, 60); } });
   setTimeout(revealCheck, 1500);
