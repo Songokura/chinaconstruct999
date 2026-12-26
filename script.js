@@ -103,15 +103,18 @@
     var i = sibs.indexOf(el);
     if (i > 0) el.style.setProperty('--d', Math.min(i, 6) * 70 + 'ms');
   });
-  function revealCheck() {
-    if (!pending.length) return;
-    var vh = w.innerHeight;
-    pending = pending.filter(function (el) {
+  function revealRead(vh) {
+    return pending.filter(function (el) {
       var r = el.getBoundingClientRect();
-      if (r.top < vh * (el.classList.contains('load') ? 0.94 : 0.92) && r.bottom > -40 || r.bottom < 0) { el.classList.add('in'); return false; }
-      return true;
+      return r.top < vh * (el.classList.contains('load') ? 0.94 : 0.92) && r.bottom > -40 || r.bottom < 0;
     });
   }
+  function revealWrite(seen) {
+    if (!seen.length) return;
+    seen.forEach(function (el) { el.classList.add('in'); });
+    pending = pending.filter(function (el) { return seen.indexOf(el) < 0; });
+  }
+  function revealCheck() { revealWrite(revealRead(w.innerHeight)); }
 
   /* ---------- images below the first screen: fetch right after load, so menu jumps never land on empty frames ---------- */
   function warmImages() { setTimeout(function () { $$('img[loading="lazy"]').forEach(function (i) { if (!i.closest('.strip')) i.loading = 'eager'; }); }, 600); }
@@ -119,17 +122,26 @@
 
   /* ---------- hero scene ---------- */
   var stage = $('#stage'), scene = $('#scene'), truck = $('#truck'), hero = $('#top');
-  var steps = $$('.route__steps li'), routeEl = $('#route'), playBtn = $('#playRoute');
+  var steps = $$('.route__steps li'), playBtn = $('#playRoute');
   var st = { load: 0, route: 0 }, lastCam = -1, moveT = 0;
   var JOURNEY = 2600;
+  /* transforms go straight to the moving layers: a variable on the whole stage would restyle thousands of SVG nodes per frame */
+  var lays = stage ? $$('.lay', stage).map(function (el) { return { el: el, f: parseFloat(getComputedStyle(el).getPropertyValue('--f')) || 0 }; }) : [];
+  var wheels = stage ? $$('.wh', stage) : [], dash = $('#dash'), routeFill = $('#routeFill');
+  var dawn = $('.sky__dawn'), glow = $('.sky__glow'), stars = $('.sky__stars');
   function drawScene() {
     if (!stage) return;
     var p = st.route;
     var cam = p * JOURNEY;
     if (Math.abs(cam - lastCam) > 0.05) {
-      stage.style.setProperty('--cam', cam.toFixed(1));
-      stage.style.setProperty('--p', p.toFixed(3));
-      stage.style.setProperty('--dash', (-(cam % 160)).toFixed(1));
+      lays.forEach(function (l) { l.el.style.transform = 'translate3d(' + (-cam * l.f).toFixed(2) + 'em,0,0)'; });
+      var turn = 'rotate(' + (cam * 3.183).toFixed(1) + 'deg)';
+      wheels.forEach(function (el) { el.style.transform = turn; });
+      dash.style.transform = 'translate3d(' + (-(cam % 160)).toFixed(2) + 'em,0,0)';
+      dawn.style.opacity = (0.3 + p * 0.7).toFixed(3);
+      glow.style.opacity = (0.35 + p * 0.65).toFixed(3);
+      glow.style.transform = 'scale(' + (0.8 + p * 0.5).toFixed(3) + ')';
+      stars.style.opacity = (0.9 - p * 0.8).toFixed(3);
       if (lastCam >= 0) {
         truck.classList.add('is-moving');
         clearTimeout(moveT); moveT = setTimeout(function () { truck.classList.remove('is-moving'); }, 220);
@@ -137,7 +149,7 @@
       lastCam = cam;
     }
     var rp = st.load * 0.5 + st.route * 0.5;
-    routeEl.style.setProperty('--rp', rp.toFixed(3));
+    routeFill.style.transform = 'scaleX(' + rp.toFixed(3) + ')';
     steps.forEach(function (li, i) { li.classList.toggle('is-on', rp >= i * 0.25 - 0.004); });
   }
   function initScene() {
@@ -198,39 +210,53 @@
     }
   }
 
+  /* looping drawings rest while they are off screen */
+  if ('IntersectionObserver' in w) {
+    var idle = new IntersectionObserver(function (en) {
+      en.forEach(function (x) { x.target.classList.toggle('is-off', !x.isIntersecting); });
+    }, { rootMargin: '80px 0px' });
+    $$('.draw, .station, .paper__media, .vid, .playroute').forEach(function (el) { idle.observe(el); });
+  }
+
   /* ---------- scroll-driven parts ---------- */
+  var dirsFill = $('#dirsFill'), stepsFill = $('#stepsFill'), stepsTruck = $('#stepsTruck'), whyImg = $('.why__photo img');
   var dirsList = $('#dirsList'), dirEls = $$('.dir'), stepsTrack = $('#stepsTrack'), mbar = $('#mbar'), heroBtns = $('.hero__btns');
-  var whyList = $('#whyList'), whyLis = $$('#whyList li'), whyPhoto = $('.why__photo');
+  var whyList = $('#whyList'), whyLis = $$('#whyList li');
   var stepsList = $('.steps__list'), stepLis = $$('.steps__list li');
   var deals = $('#deals');
   if (deals) { var h = ''; for (var i = 0; i < 100; i++) h += '<i style="--i:' + i + '"></i>'; deals.innerHTML = h; }
+  function clamp01(v) { return Math.min(1, Math.max(0, v)); }
+  function rect(el) { return el.getBoundingClientRect(); }
   function onScroll() {
+    /* all measurements first, all changes after: no forced layout in between */
     var y = w.pageYOffset, vh = w.innerHeight;
+    var r = dirsList && rect(dirsList), dirR = dirsList ? dirEls.map(rect) : [];
+    var q = stepsTrack && rect(stepsTrack), narrow = q && !q.width, lb = narrow && rect(stepsList), stepR = narrow ? stepLis.map(rect) : [];
+    var wb = whyList && rect(whyList), bb = mbar && heroBtns && rect(heroBtns);
+    var seen = revealRead(vh);
+
     hdr.classList.toggle('is-solid', y > 24);
-    if (dirsList) {
-      var r = dirsList.getBoundingClientRect();
-      var dp = Math.min(1, Math.max(0, (vh * 0.6 - r.top) / r.height));
-      dirsList.style.setProperty('--dp', dp.toFixed(3));
-      dirEls.forEach(function (el) { var b = el.getBoundingClientRect(); el.classList.toggle('is-on', b.top + b.height / 2 < vh * 0.62); });
+    if (r) {
+      dirsFill.style.transform = 'scaleY(' + clamp01((vh * 0.6 - r.top) / r.height).toFixed(4) + ')';
+      dirEls.forEach(function (el, i) { el.classList.toggle('is-on', dirR[i].top + dirR[i].height / 2 < vh * 0.62); });
     }
-    if (stepsTrack) {
-      var q = stepsTrack.getBoundingClientRect();
-      var sp = Math.min(1, Math.max(0, (vh * 0.85 - q.top) / (vh * 0.5)));
-      stepsTrack.style.setProperty('--sp', sp.toFixed(3));
-      stepsTrack.style.setProperty('--sx', (sp * q.width).toFixed(1));
-      var narrow = !q.width, lb = stepsList.getBoundingClientRect();
-      if (narrow) stepsList.style.setProperty('--mp', Math.min(1, Math.max(0, (vh * 0.7 - lb.top) / lb.height)).toFixed(3));
-      stepLis.forEach(function (li, i) { li.classList.toggle('is-on', narrow ? li.getBoundingClientRect().top < vh * 0.66 : sp > i * 0.255 + 0.02); });
+    if (q) {
+      var sp = clamp01((vh * 0.85 - q.top) / (vh * 0.5));
+      if (narrow) stepsList.style.setProperty('--mp', clamp01((vh * 0.7 - lb.top) / lb.height).toFixed(3));
+      else {
+        stepsFill.style.transform = 'scaleX(' + sp.toFixed(4) + ')';
+        stepsTruck.style.transform = 'translate3d(' + (sp * q.width - 84).toFixed(1) + 'px,0,0)';
+      }
+      stepLis.forEach(function (li, i) { li.classList.toggle('is-on', narrow ? stepR[i].top < vh * 0.66 : sp > i * 0.255 + 0.02); });
     }
-    if (whyList) {
-      var wb = whyList.getBoundingClientRect();
-      var wp = Math.min(1, Math.max(0, (vh * 0.68 - wb.top - 50) / (wb.height - 100)));
+    if (wb) {
+      var wp = clamp01((vh * 0.68 - wb.top - 50) / (wb.height - 100));
       whyList.style.setProperty('--wp', wp.toFixed(3));
-      whyPhoto.style.setProperty('--wy', Math.max(-1, Math.min(1, 0.5 - (wb.top + wb.height / 2) / vh)).toFixed(3));
+      whyImg.style.transform = 'translate3d(0,' + (Math.max(-1, Math.min(1, 0.5 - (wb.top + wb.height / 2) / vh)) * 6).toFixed(2) + '%,0)';
       whyLis.forEach(function (li, i) { li.classList.toggle('is-on', wp > 0 && wp >= i / (whyLis.length - 1) - 0.03); });
     }
-    if (mbar && heroBtns) mbar.classList.toggle('show', heroBtns.getBoundingClientRect().bottom < 0);
-    revealCheck();
+    if (bb) mbar.classList.toggle('show', bb.bottom < 0);
+    revealWrite(seen);
   }
   var ticking = false;
   w.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(function () { ticking = false; onScroll(); }); } }, { passive: true });
