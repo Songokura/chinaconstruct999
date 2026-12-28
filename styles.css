@@ -524,6 +524,20 @@ html.js .why__list li:not(.is-on) p{color:#aab6d6}
 .strip__row figcaption{margin-top:10px;font-size:15px;line-height:1.35;color:#3d4865;width:0;min-width:100%}
 @media (max-width:980px){.strip{grid-row:3;padding-top:4px}#zapchasti .dir__media{border-radius:20px 20px 0 0}}
 
+/* oil and gas equipment */
+.oil{background:linear-gradient(180deg,var(--night),var(--base))}
+.oil__grid{list-style:none;margin:clamp(26px,3.4vw,44px) 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.oil__i{display:flex;flex-direction:column;gap:18px;padding:clamp(18px,1.7vw,26px);border-radius:16px;background-color:#10245a;background-image:linear-gradient(rgba(91,111,163,.16) 1px,transparent 1px),linear-gradient(90deg,rgba(91,111,163,.16) 1px,transparent 1px);background-size:22px 22px;box-shadow:inset 0 0 0 1px rgba(91,111,163,.45);font:600 clamp(16px,1.25vw,18px)/1.35 var(--body);color:#f4f1e8}
+.oil__i svg{width:100%;height:clamp(92px,8.6vw,132px);fill:none;stroke:var(--gold-hi);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.oil .btn{margin-top:clamp(24px,2.6vw,36px)}
+@media (max-width:980px){.oil__grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:600px){
+  .oil__grid{grid-template-columns:minmax(0,1fr);gap:8px}
+  .oil__i{flex-direction:row;align-items:center;gap:16px;padding:12px 14px}
+  .oil__i svg{width:88px;height:54px;flex:none}
+  .oil .btn{width:100%}
+}
+
 /* silent clips */
 .clip{position:relative;overflow:hidden;border-radius:12px;background:#0b1637}
 .clip img,.clip video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
