@@ -136,42 +136,15 @@
   }
 
   /* ---------- scroll-driven parts ---------- */
-  var dirsFill = $('#dirsFill'), stepsFill = $('#stepsFill'), stepsTruck = $('#stepsTruck'), whyImg = $('.why__photo img');
-  var dirsList = $('#dirsList'), dirEls = $$('.dir'), stepsTrack = $('#stepsTrack'), mbar = $('#mbar'), heroBtns = $('.hero__btns');
-  var whyList = $('#whyList'), whyLis = $$('#whyList li');
-  var stepsList = $('.steps__list'), stepLis = $$('.steps__list li');
-  var deals = $('#deals');
-  if (deals) { var h = ''; for (var i = 0; i < 100; i++) h += '<i style="--i:' + i + '"></i>'; deals.innerHTML = h; }
-  function clamp01(v) { return Math.min(1, Math.max(0, v)); }
+  var mbar = $('#mbar'), heroBtns = $('.hero__btns');
   function rect(el) { return el.getBoundingClientRect(); }
   function onScroll() {
     /* all measurements first, all changes after: no forced layout in between */
     var y = w.pageYOffset, vh = w.innerHeight;
-    var r = dirsList && rect(dirsList), dirR = dirsList ? dirEls.map(rect) : [];
-    var q = stepsTrack && rect(stepsTrack), narrow = q && !q.width, lb = narrow && rect(stepsList), stepR = narrow ? stepLis.map(rect) : [];
-    var wb = whyList && rect(whyList), bb = mbar && heroBtns && rect(heroBtns);
+    var bb = mbar && heroBtns && rect(heroBtns);
     var seen = revealRead(vh);
 
     hdr.classList.toggle('is-solid', y > 24);
-    if (r) {
-      dirsFill.style.transform = 'scaleY(' + clamp01((vh * 0.6 - r.top) / r.height).toFixed(4) + ')';
-      dirEls.forEach(function (el, i) { el.classList.toggle('is-on', dirR[i].top + dirR[i].height / 2 < vh * 0.62); });
-    }
-    if (q) {
-      var sp = clamp01((vh * 0.85 - q.top) / (vh * 0.5));
-      if (narrow) stepsList.style.setProperty('--mp', clamp01((vh * 0.7 - lb.top) / lb.height).toFixed(3));
-      else {
-        stepsFill.style.transform = 'scaleX(' + sp.toFixed(4) + ')';
-        stepsTruck.style.transform = 'translate3d(' + (sp * q.width - 84).toFixed(1) + 'px,0,0)';
-      }
-      stepLis.forEach(function (li, i) { li.classList.toggle('is-on', narrow ? stepR[i].top < vh * 0.66 : sp > i * 0.255 + 0.02); });
-    }
-    if (wb) {
-      var wp = clamp01((vh * 0.68 - wb.top - 50) / (wb.height - 100));
-      whyList.style.setProperty('--wp', wp.toFixed(3));
-      whyImg.style.transform = 'translate3d(0,' + (Math.max(-1, Math.min(1, 0.5 - (wb.top + wb.height / 2) / vh)) * 6).toFixed(2) + '%,0)';
-      whyLis.forEach(function (li, i) { li.classList.toggle('is-on', wp > 0 && wp >= i / (whyLis.length - 1) - 0.03); });
-    }
     if (bb) mbar.classList.toggle('show', bb.bottom < 0);
     revealWrite(seen);
   }
