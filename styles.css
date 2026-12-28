@@ -524,6 +524,26 @@ html.js .why__list li:not(.is-on) p{color:#aab6d6}
 .strip__row figcaption{margin-top:10px;font-size:15px;line-height:1.35;color:#3d4865;width:0;min-width:100%}
 @media (max-width:980px){.strip{grid-row:3;padding-top:4px}#zapchasti .dir__media{border-radius:20px 20px 0 0}}
 
+/* silent clips */
+.clip{position:relative;overflow:hidden;border-radius:12px;background:#0b1637}
+.clip img,.clip video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.clip video{opacity:0;transition:opacity var(--t2) var(--ease)}
+.clip.is-live video{opacity:1}
+.clip--fill{width:100%;height:100%;min-height:clamp(340px,31vw,540px);border-radius:0}
+.strip--clips .clip{height:clamp(320px,29vw,430px);aspect-ratio:9/16}
+.strip--clips .clip--w{aspect-ratio:16/9}
+.strip--clips .clip--sq{aspect-ratio:96/103}
+.strip--clips .strip__row img{height:100%;width:100%;border-radius:0;background:none}
+.strip--clips .strip__row figcaption{color:#c3cde6}
+.strip--clips .strip__btn{border-color:rgba(241,214,140,.55);color:var(--gold-hi)}
+@media (hover:hover){.strip--clips .strip__btn:not(:disabled):hover{background:var(--gold);color:#071028}}
+#sandwich-paneli .dir__media{border-radius:20px 0 0 0}
+@media (max-width:980px){
+  #sandwich-paneli .dir__media{border-radius:20px 20px 0 0}
+  .clip--fill{min-height:0;height:auto;aspect-ratio:4/3}
+}
+@media (max-width:600px){.strip--clips .clip--w,.strip--clips .clip--sq{aspect-ratio:auto;width:min(320px,76vw)}}
+
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition-duration:.01ms!important}
   html.js .rv,html.js .load,html.js .load .gift{opacity:1!important;transform:none!important}

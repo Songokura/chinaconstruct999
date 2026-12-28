@@ -211,6 +211,21 @@
     });
   }
 
+  /* ---------- silent clips: load and play only while visible ---------- */
+  $$('[data-clip]').forEach(function (box) {
+    var v = $('video', box), src = box.getAttribute('data-clip');
+    v.muted = true;
+    v.addEventListener('playing', function () { box.classList.add('is-live'); });
+    if (reduce || !('IntersectionObserver' in w)) return;
+    var io = new IntersectionObserver(function (en) {
+      if (en[en.length - 1].isIntersecting) {
+        if (!v.getAttribute('src')) v.src = src;
+        var pr = v.play(); if (pr && pr.catch) pr.catch(function () {});
+      } else if (v.getAttribute('src')) v.pause();
+    }, { threshold: 0.35 });
+    io.observe(box);
+  });
+
   /* ---------- parts strip ---------- */
   $$('[data-strip]').forEach(function (box) {
     var row = box.querySelector('.strip__row'), btns = box.querySelectorAll('.strip__btn'), items = row.children;
